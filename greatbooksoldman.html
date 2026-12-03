@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Santiago's Logbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Work+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a ship's logbook. Gulf Stream ink on sun-bleached sail canvas, with the marlin's lavender as the single accent. */
+:root{
+  --bg:#eef3f4;--paper:#f8fbfb;--ink:#0f2a33;--muted:#4d6870;--rule:#c9d8db;--sea:#14596b;--sea-soft:#d6e7ea;
+  --accent:#7a5cc4;--accent-soft:#ece6fa;--blood:#a3392f;--gold:#b98a1e;
+  --deep:#0f2a33;  /* always-dark hero, never flips with theme */
+  --sail:#eef3f4;  /* always-light text on the hero */
+  --f-display:"Fraunces", Georgia, "Times New Roman", serif;
+  --f-body:"Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono:"IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#081a20;--paper:#0e252d;--ink:#e3eef0;--muted:#93adb4;--rule:#21414b;--sea:#5fb6c9;--sea-soft:#123540;
+  --accent:#b39cf0;--accent-soft:#2a2346;--blood:#e07a6e;--gold:#e0b552;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#081a20;--paper:#0e252d;--ink:#e3eef0;--muted:#93adb4;--rule:#21414b;--sea:#5fb6c9;--sea-soft:#123540;
+  --accent:#b39cf0;--accent-soft:#2a2346;--blood:#e07a6e;--gold:#e0b552;color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--deep)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h2{font-size:clamp(1.7rem,3.6vw,2.4rem);font-weight:600}
+h3{font-size:1.2rem;font-weight:600}
+p{margin:0}
+a{color:var(--sea)}
+.mono{font-family:var(--f-mono)}
+.label{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button,input,select{font:inherit;color:inherit}
+
+/* HERO */
+.hero{background:var(--deep);color:var(--sail);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem);padding-bottom:2.5rem;position:relative;overflow:hidden}
+.hero canvas{position:absolute;inset:auto 0 0 0;width:100%;height:110px;opacity:.55;pointer-events:none}
+.hero .wrap{position:relative;display:grid;gap:1.4rem}
+.hero .label{color:#9fc3cc}
+.hero h1{font-size:clamp(2.4rem,7vw,4.8rem);font-weight:800;letter-spacing:-.02em;max-width:14ch}
+.hero h1 em{font-style:italic;font-weight:400;color:#c9b8f5}
+.hero .lede{max-width:60ch;color:#cfe0e3;font-size:1.05rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:#2b4c56;border:1px solid #2b4c56;margin-top:.6rem;margin-bottom:3.5rem}
+.stat{background:var(--deep);padding:.9rem 1rem}
+.stat b{display:block;font-family:var(--f-display);font-size:1.9rem;font-weight:600;color:#fff;font-variant-numeric:tabular-nums}
+.stat span{font-size:.8rem;color:#9fc3cc}
+
+/* NAV */
+nav.tabs{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
+nav.tabs .wrap{display:flex;gap:.25rem;overflow-x:auto;scrollbar-width:thin}
+nav.tabs a{flex:none;text-decoration:none;color:var(--muted);font-size:.88rem;font-weight:500;padding:.85rem .7rem;border-bottom:2px solid transparent;white-space:nowrap}
+nav.tabs a:hover{color:var(--ink)}
+nav.tabs a.on{color:var(--ink);border-bottom-color:var(--accent)}
+
+section.view{padding-block:2.6rem 3.5rem}
+.head{display:grid;gap:.5rem;margin-bottom:1.6rem;max-width:68ch}
+.head p{color:var(--muted)}
+
+/* RECORD */
+.record{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:2rem}
+@media (max-width:760px){.record{grid-template-columns:1fr}}
+dl.fields{display:grid;grid-template-columns:auto 1fr;margin:0;border-top:1px solid var(--rule)}
+dl.fields dt,dl.fields dd{padding:.65rem 0;border-bottom:1px solid var(--rule);margin:0}
+dl.fields dt{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-right:1.2rem}
+.summary{display:grid;gap:1rem}
+.summary p{max-width:62ch}
+.opening{font-family:var(--f-display);font-size:1.25rem;line-height:1.45;border-left:3px solid var(--accent);padding-left:1rem}
+.parts{display:grid;gap:.6rem;margin-top:.4rem}
+.part{display:grid;grid-template-columns:2.2rem 1fr;gap:.6rem;align-items:start}
+.part i{font-style:normal;font-family:var(--f-mono);font-size:.8rem;color:var(--accent);padding-top:.15rem}
+
+/* VOYAGE */
+.voyage{display:grid;gap:1.4rem}
+.daybar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--rule);background:var(--paper)}
+.daybar button{border:0;background:none;padding:.8rem .4rem;cursor:pointer;border-right:1px solid var(--rule);text-align:left;display:grid;gap:.1rem}
+.daybar button:last-child{border-right:0}
+.daybar button b{font-family:var(--f-display);font-size:1.15rem}
+.daybar button span{font-size:.72rem;color:var(--muted)}
+.daybar button.on{background:var(--sea);color:var(--paper)}
+.daybar button.on span{color:var(--sea-soft)}
+.daypanel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1.6rem;background:var(--paper);border:1px solid var(--rule);padding:1.4rem}
+@media (max-width:760px){.daypanel{grid-template-columns:1fr}.daybar button span{display:none}}
+.events{list-style:none;margin:0;padding:0;display:grid;gap:.75rem}
+.events li{display:grid;grid-template-columns:5.6rem 1fr;gap:.6rem}
+.events .t{font-family:var(--f-mono);font-size:.78rem;color:var(--sea);padding-top:.15rem}
+.daypanel blockquote{margin:0;font-family:var(--f-display);font-size:1.15rem;font-style:italic;line-height:1.5}
+.gauge{display:grid;gap:.4rem;margin-top:1.2rem}
+.meter{height:10px;background:var(--sea-soft);position:relative}
+.meter i{position:absolute;inset:0 auto 0 0;background:var(--sea)}
+.meter.acc i{background:var(--accent)}
+.gauge .row{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+
+/* TABLES */
+.tablebox{overflow-x:auto;border:1px solid var(--rule);background:var(--paper)}
+table{border-collapse:collapse;width:100%;min-width:680px;font-size:.92rem}
+th,td{text-align:left;padding:.7rem .8rem;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:500}
+td.num{font-variant-numeric:tabular-nums;font-family:var(--f-mono)}
+tr:last-child td{border-bottom:0}
+.wpn{display:inline-block;font-family:var(--f-mono);font-size:.72rem;padding:.1rem .45rem;border:1px solid var(--rule)}
+.wpn.lost{border-color:var(--blood);color:var(--blood)}
+.loss{display:flex;align-items:center;gap:.5rem;min-width:130px}
+.loss .meter{flex:1;height:8px}
+
+/* CONTROLS */
+.controls{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.2rem}
+.search{flex:1 1 240px;min-width:0;padding:.6rem .8rem;border:1px solid var(--rule);background:var(--paper)}
+.chip{border:1px solid var(--rule);background:var(--paper);padding:.35rem .75rem;font-size:.82rem;cursor:pointer;border-radius:999px}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:.5rem .9rem;cursor:pointer;font-weight:500;font-size:.88rem}
+.btn.ghost{background:transparent;color:var(--ink)}
+.count{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+
+/* CARDS */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:1rem}
+.card{background:var(--paper);border:1px solid var(--rule);padding:1.1rem;display:grid;gap:.55rem;align-content:start}
+.card .top{display:flex;justify-content:space-between;gap:.6rem;align-items:baseline}
+.tag{font-family:var(--f-mono);font-size:.68rem;letter-spacing:.08em;text-transform:uppercase;padding:.12rem .45rem;background:var(--sea-soft);color:var(--sea);white-space:nowrap}
+.tag.acc{background:var(--accent-soft);color:var(--accent)}
+.card p{font-size:.92rem;color:var(--muted)}
+.card q{font-family:var(--f-display);font-style:italic;font-size:.98rem;color:var(--ink);quotes:"“" "”"}
+.card details summary{cursor:pointer;font-size:.85rem;color:var(--sea);font-weight:500}
+.card details[open] summary{margin-bottom:.4rem}
+.empty{padding:2rem;text-align:center;color:var(--muted);border:1px dashed var(--rule)}
+
+/* QUOTES */
+.quotes{display:grid;gap:.9rem}
+.quote{background:var(--paper);border:1px solid var(--rule);padding:1.1rem 1.2rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 1rem}
+.quote blockquote{margin:0;font-family:var(--f-display);font-size:1.12rem;line-height:1.5}
+.quote .meta{grid-column:1;display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;font-size:.8rem;color:var(--muted)}
+.quote button{grid-row:1/span 2;grid-column:2;align-self:start}
+.featured{background:var(--deep);color:var(--sail);padding:1.6rem;margin-bottom:1.4rem;display:grid;gap:.8rem}
+.featured blockquote{margin:0;font-family:var(--f-display);font-size:clamp(1.3rem,3vw,1.8rem);line-height:1.35}
+.featured .label{color:#9fc3cc}
+.featured .btn{background:var(--sail);color:var(--deep);border-color:var(--sail);justify-self:start}
+mark{background:var(--accent-soft);color:inherit}
+
+/* CHART */
+.chartbox{background:var(--paper);border:1px solid var(--rule);padding:1.2rem}
+.bars{display:grid;gap:.45rem}
+.bar{display:grid;grid-template-columns:7rem minmax(0,1fr) 3rem;gap:.7rem;align-items:center;font-size:.88rem;cursor:default}
+.bar .track{height:18px;background:var(--sea-soft);position:relative}
+.bar .fill{position:absolute;inset:0 auto 0 0;background:var(--sea);transition:width .5s ease}
+.bar.hi .fill{background:var(--accent)}
+.bar .n{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+.bar:hover .fill{filter:brightness(1.15)}
+.note{font-size:.82rem;color:var(--muted);margin-top:1rem;max-width:70ch}
+.insight{margin-top:1rem;padding:.8rem 1rem;border-left:3px solid var(--accent);background:var(--accent-soft);font-size:.92rem}
+
+/* AUTHOR TIMELINE */
+.timeline{display:grid;gap:0;border-left:2px solid var(--rule);margin-left:.4rem}
+.tl{display:grid;grid-template-columns:4.2rem 1fr;gap:1rem;padding:.7rem 0 .7rem 1.2rem;position:relative}
+.tl::before{content:"";position:absolute;left:-7px;top:1.05rem;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--sea)}
+.tl.key::before{background:var(--accent);border-color:var(--accent)}
+.tl b{font-family:var(--f-mono);font-weight:500;color:var(--sea)}
+.author{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:2rem}
+@media (max-width:760px){.author{grid-template-columns:1fr}}
+.author .bio{display:grid;gap:1rem;align-content:start}
+
+/* QUIZ */
+.quiz{background:var(--paper);border:1px solid var(--rule);padding:1.4rem;display:grid;gap:1rem;max-width:760px}
+.quiz .q{font-family:var(--f-display);font-size:1.3rem}
+.opts{display:grid;gap:.5rem}
+.opt{text-align:left;border:1px solid var(--rule);background:var(--bg);padding:.7rem .9rem;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--sea)}
+.opt.right{border-color:var(--sea);background:var(--sea-soft)}
+.opt.wrong{border-color:var(--blood);color:var(--blood)}
+.opt:disabled{cursor:default}
+.progress{display:flex;gap:4px}
+.progress i{flex:1;height:4px;background:var(--rule)}
+.progress i.ok{background:var(--sea)}
+.progress i.no{background:var(--blood)}
+.progress i.cur{background:var(--accent)}
+.explain{font-size:.92rem;color:var(--muted)}
+
+footer{border-top:1px solid var(--rule);padding-block:2rem;font-size:.82rem;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:.5rem 1rem;font-size:.85rem;opacity:0;transition:opacity .2s;pointer-events:none;z-index:20}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <canvas id="waves" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <span class="label">Literary database · Featured work</span>
+    <h1>The Old Man <em>and the</em> Sea</h1>
+    <p class="lede">Ernest Hemingway's 1952 novella about Santiago, an old Cuban fisherman who has gone eighty-four days without a catch, the giant marlin he hooks in the Gulf Stream, and the sharks that take it from him on the way home. Explore the story as a database: day-by-day voyage, characters, symbols, quotations and data drawn from the text itself.</p>
+    <div class="stats">
+      <div class="stat"><b>84</b><span>days without a fish</span></div>
+      <div class="stat"><b>3</b><span>days at sea with the marlin</span></div>
+      <div class="stat"><b>18 ft</b><span>marlin, nose to tail</span></div>
+      <div class="stat"><b>1,500+ lb</b><span>Santiago's own estimate</span></div>
+      <div class="stat"><b>≈27,000</b><span>words in the novella</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs" aria-label="Sections">
+  <div class="wrap" id="tabs">
+    <a href="#record">Book record</a>
+    <a href="#voyage">The voyage</a>
+    <a href="#sharks">Shark log</a>
+    <a href="#characters">Characters</a>
+    <a href="#symbols">Symbols &amp; themes</a>
+    <a href="#quotes">Quote bank</a>
+    <a href="#words">Word data</a>
+    <a href="#author">Author</a>
+    <a href="#quiz">Quiz</a>
+  </div>
+</nav>
+
+<main class="wrap">
+
+<!-- RECORD -->
+<section class="view" id="v-record">
+  <div class="head"><span class="label">Entry 01 · Catalogue record</span><h2>Book record</h2><p>The essential facts about the work, followed by a summary of its four parts.</p></div>
+  <div class="record">
+    <div class="summary">
+      <p class="opening">“He was an old man who fished alone in a skiff in the Gulf Stream and he had gone eighty-four days now without taking a fish.”</p>
+      <p>Santiago is an aging fisherman in a small village near Havana. The villagers call him <i>salao</i>, “the worst form of unlucky,” and the parents of Manolin, the boy he taught to fish, have moved the boy to a luckier boat. Manolin still looks after him: bringing food, bait and talk of baseball.</p>
+      <p>On the eighty-fifth day Santiago rows far out alone. At noon a huge marlin takes his bait and tows the skiff out to sea for two days and nights. Cramped, cut and exhausted, Santiago comes to call the fish his brother, yet he still kills it with his harpoon on the third day. The marlin is too big to bring aboard, so he lashes it alongside the skiff.</p>
+      <p>On the way home the blood draws sharks. Santiago fights them with harpoon, knife, club and finally a broken tiller, but by the time he reaches the harbour only the skeleton remains. He sleeps in his shack, Manolin promises to fish with him again, and the old man dreams of the lions.</p>
+      <div class="parts">
+        <div class="part"><i>I</i><div><b>On shore.</b> Santiago, Manolin and the village; poverty, pride and hope.</div></div>
+        <div class="part"><i>II</i><div><b>The struggle.</b> Three days bound to the marlin; endurance and respect.</div></div>
+        <div class="part"><i>III</i><div><b>The loss.</b> The sharks; defeat of the body but not of the spirit.</div></div>
+        <div class="part"><i>IV</i><div><b>Return.</b> The skeleton, the boy's tears, the lions.</div></div>
+      </div>
+    </div>
+    <dl class="fields">
+      <dt>Title</dt><dd>The Old Man and the Sea</dd>
+      <dt>Author</dt><dd>Ernest Hemingway (1899–1961)</dd>
+      <dt>Form</dt><dd>Novella · literary realism</dd>
+      <dt>Published</dt><dd>1 September 1952, <i>Life</i> magazine and Charles Scribner's Sons</dd>
+      <dt>Setting</dt><dd>A fishing village near Havana, Cuba, and the Gulf Stream; September, late 1940s</dd>
+      <dt>Narration</dt><dd>Third person, closely following Santiago's thoughts</dd>
+      <dt>Dedication</dt><dd>“To Charlie Shribner and to Max Perkins”</dd>
+      <dt>Awards</dt><dd>Pulitzer Prize for Fiction, 1953. Cited when Hemingway received the Nobel Prize in Literature, 1954</dd>
+      <dt>Adaptations</dt><dd>Film with Spencer Tracy (1958); Aleksandr Petrov's paint-on-glass animated short (1999), Academy Award winner</dd>
+      <dt>Main themes</dt><dd>Endurance, pride, defeat versus destruction, man and nature, solitude, faith</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- VOYAGE -->
+<section class="view" id="v-voyage" hidden>
+  <div class="head"><span class="label">Entry 02 · Interactive timeline</span><h2>The voyage, day by day</h2><p>Select a day to follow the story. The meters show how much of the marlin is left and how worn Santiago's body is.</p></div>
+  <div class="voyage">
+    <div class="daybar" id="daybar" role="tablist"></div>
+    <div class="daypanel" id="daypanel"></div>
+  </div>
+</section>
+
+<!-- SHARKS -->
+<section class="view" id="v-sharks" hidden>
+  <div class="head"><span class="label">Entry 03 · Data table</span><h2>Shark attack log</h2><p>Every shark attack on the way home, with the weapon Santiago used and what it cost him. The “marlin left” values are estimates based on Santiago's own words: “forty pounds”, “a quarter of him”, “half fish”.</p></div>
+  <div class="tablebox">
+    <table>
+      <thead><tr><th>#</th><th>When</th><th>Attackers</th><th>Weapon</th><th>Result</th><th>Marlin left (est.)</th></tr></thead>
+      <tbody id="sharkrows"></tbody>
+    </table>
+  </div>
+  <p class="insight" id="sharkinsight"></p>
+</section>
+
+<!-- CHARACTERS -->
+<section class="view" id="v-characters" hidden>
+  <div class="head"><span class="label">Entry 04 · Searchable database</span><h2>Characters</h2><p>Everyone who appears or is remembered in the novella, including the animals Santiago treats as fellow creatures. Search or filter by where they appear.</p></div>
+  <div class="controls">
+    <input class="search" id="charsearch" type="search" placeholder="Search characters, e.g. boy, baseball, sea" aria-label="Search characters">
+    <div id="charfilters" style="display:flex;gap:.4rem;flex-wrap:wrap"></div>
+    <span class="count" id="charcount"></span>
+  </div>
+  <div class="grid" id="chargrid"></div>
+</section>
+
+<!-- SYMBOLS -->
+<section class="view" id="v-symbols" hidden>
+  <div class="head"><span class="label">Entry 05 · Analysis database</span><h2>Symbols &amp; themes</h2><p>Open a card to see the evidence from the text and how it is usually read.</p></div>
+  <div class="controls"><div id="symfilters" style="display:flex;gap:.4rem;flex-wrap:wrap"></div><span class="count" id="symcount"></span></div>
+  <div class="grid" id="symgrid"></div>
+</section>
+
+<!-- QUOTES -->
+<section class="view" id="v-quotes" hidden>
+  <div class="head"><span class="label">Entry 06 · Quotation bank</span><h2>Quote bank</h2><p>Quotations checked against the text, with the speaker, the moment and the theme. Search, filter, or draw a random quote.</p></div>
+  <div class="featured" id="featured"></div>
+  <div class="controls">
+    <input class="search" id="qsearch" type="search" placeholder="Search quotes, e.g. defeat, brother, luck" aria-label="Search quotes">
+    <span class="count" id="qcount"></span>
+  </div>
+  <div class="controls" id="qfilters"></div>
+  <div class="quotes" id="qlist"></div>
+</section>
+
+<!-- WORDS -->
+<section class="view" id="v-words" hidden>
+  <div class="head"><span class="label">Entry 07 · Text analysis</span><h2>What the novella talks about</h2><p>Word counts from the full text of the novella (27,064 words). Choose a group to compare.</p></div>
+  <div class="controls" id="wfilters"></div>
+  <div class="chartbox"><div class="bars" id="bars"></div><p class="insight" id="winsight"></p></div>
+  <p class="note">Method: the text was split into words and each exact word form was counted, so “hand” and “hands” are separate entries. Page headers and the author notes after “THE END” are excluded.</p>
+</section>
+
+<!-- AUTHOR -->
+<section class="view" id="v-author" hidden>
+  <div class="head"><span class="label">Entry 08 · Author profile</span><h2>Ernest Hemingway</h2></div>
+  <div class="author">
+    <div class="bio">
+      <p>Born in Oak Park, Illinois, in 1899, Hemingway began as a newspaper reporter. He served as an ambulance driver in Italy in the First World War, lived among the expatriate writers of 1920s Paris, and spent much of his later life in Key West and then at Finca Vigía, outside Havana.</p>
+      <p>His prose style, often called the <b>Iceberg Theory</b> or theory of omission, uses short, plain sentences and leaves most of the meaning beneath the surface. <i>The Old Man and the Sea</i> shows it clearly: Santiago's feelings are rarely named, but they come through in what he does, says aloud and remembers.</p>
+      <p>Santiago's village is usually linked to Cojímar, the fishing village near Havana where Hemingway kept his boat, the <i>Pilar</i>. The novella came after the poorly received <i>Across the River and Into the Trees</i> (1950) and restored his reputation. He died in Ketchum, Idaho, in 1961.</p>
+      <div class="insight"><b>Iceberg Theory in one line:</b> “I went out too far.” Santiago explains the whole disaster in four words and the reader supplies the rest.</div>
+    </div>
+    <div class="timeline" id="timeline"></div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="view" id="v-quiz" hidden>
+  <div class="head"><span class="label">Entry 09 · Self-test</span><h2>How well do you know the novella?</h2><p>Ten questions. Every answer can be found on this site.</p></div>
+  <div class="quiz" id="quizbox"></div>
+</section>
+
+</main>
+
+<footer><div class="wrap">Santiago's Logbook · a literary database of Ernest Hemingway's <i>The Old Man and the Sea</i> (1952). Quotations are taken from the text of the novella and are used for study and commentary.</div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),1600)}
+
+/* ---------- DATA ---------- */
+const DAYS=[
+ {d:"Day 84",s:"On shore",marlin:null,body:95,quote:"Everything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated.",
+  ev:[["Evening","Santiago returns empty-handed for the 84th day. Manolin helps him carry the mast, lines, gaff and harpoon."],["At the Terrace","Manolin buys him a beer. Younger fishermen mock him; older ones feel sad for him."],["The shack","The pretend dinner of yellow rice and fish, the old newspaper from Perico, talk of “the great DiMaggio.”"],["Night","Santiago sleeps on newspapers and dreams of the lions on the beaches of Africa."]]},
+ {d:"Day 85",s:"Hooked",marlin:100,body:85,quote:"Now we are joined together and have been since noon. And no one to help either one of us.",
+  ev:[["Before dawn","He rows out past the other boats, far into the Gulf Stream. “Eighty-five is a lucky number.”"],["Morning","He watches a man-of-war bird hunting dolphin and catches a small albacore (tuna) for bait."],["Noon","A huge fish takes the sardine bait a hundred fathoms down."],["Afternoon","The unseen fish tows the skiff steadily north-west. “I wish I had the boy.”"],["Night","Santiago holds the line across his back. He cannot see the fish and the land disappears."]]},
+ {d:"Day 86",s:"Struggle",marlin:100,body:60,quote:"Fish, I love you and respect you very much. But I will kill you dead before this day ends.",
+  ev:[["Dawn","A sudden lurch cuts his right hand. A tired warbler rests on the line."],["Morning","His left hand cramps “like the gripped claws of an eagle.” He eats raw tuna to regain strength."],["Midday","The marlin jumps for the first time. “He is two feet longer than the skiff.”"],["Afternoon","He prays ten Our Fathers and ten Hail Marys and remembers the hand game in Casablanca that made him “El Campeon.”"],["Night","He catches a dolphin (dorado) for food, sleeps a little, dreams of porpoises and lions, and wakes as the line burns through his hands."]]},
+ {d:"Day 87",s:"Kill and loss",marlin:0,body:25,quote:"But man is not made for defeat. A man can be destroyed but not defeated.",
+  ev:[["Sunrise","The marlin begins to circle. Each circle grows shorter as Santiago gains line."],["Late morning","Nearly fainting, he pulls the fish alongside and drives the harpoon into its heart."],["Afternoon","He lashes the marlin to the skiff and sails for home. An hour later the first shark, a mako, attacks."],["Afternoon","Shovel-nosed sharks (galanos) attack. He fights with the knife lashed to an oar until the blade snaps."],["Sunset → midnight","Two more sharks are clubbed. At midnight a pack strips the fish. He fights them with the broken tiller."]]},
+ {d:"Day 88",s:"Return",marlin:0,body:10,quote:"The old man was dreaming about the lions.",
+  ev:[["Before dawn","He reaches the harbour. Carrying the mast, he has to sit down five times before he reaches his shack."],["Morning","Manolin finds him asleep and cries. Fishermen measure the skeleton: eighteen feet from nose to tail."],["Morning","“They beat me, Manolin. They truly beat me.” Manolin promises to fish with him again."],["Afternoon","Tourists see the skeleton and mistake it for a shark's. Up the road, Santiago sleeps and dreams of the lions."]]}
+];
+
+const SHARKS=[
+ {w:"Day 87, about an hour after the kill",who:"1 mako (dentuso)",wpn:"Harpoon",lost:true,res:"Killed with a harpoon to the brain. The shark sinks, taking the harpoon and rope. “He took about forty pounds.”",left:97},
+ {w:"Day 87, afternoon",who:"2 shovel-nosed sharks (galanos)",wpn:"Knife lashed to oar",lost:false,res:"Both killed. “They must have taken a quarter of him and of the best meat.”",left:75},
+ {w:"Day 87, afternoon",who:"1 shovel-nosed shark",wpn:"Knife lashed to oar",lost:true,res:"Killed, but the knife blade snaps off.",left:65},
+ {w:"Day 87, just before sunset",who:"2 sharks",wpn:"Club",lost:false,res:"Driven off after heavy damage. Santiago now calls the marlin “Half fish.”",left:50},
+ {w:"Day 87, midnight",who:"A pack",wpn:"Club, then tiller",lost:true,res:"The club is lost and the tiller breaks. “There was nothing more for them to eat.”",left:0}
+];
+
+const CHARS=[
+ {n:"Santiago",r:"Protagonist",g:"sea",d:"An old Cuban fisherman, thin and gaunt, with cheerful, undefeated eyes. Proud, skilled and patient, he has gone 84 days without a catch.",q:"I may not be as strong as I think, but I know many tricks and I have resolution."},
+ {n:"Manolin (the boy)",r:"Companion",g:"shore",d:"Santiago's young apprentice and closest friend. His parents moved him to a luckier boat, but he still cares for the old man and cries at his return.",q:"It is what a man must do."},
+ {n:"The marlin",r:"Antagonist / brother",g:"sea",d:"An eighteen-foot fish with lavender stripes, two feet longer than the skiff. Santiago calls it his brother and finds it nobler than any man.",q:"Never have I seen a greater, or more beautiful, or a calmer or more noble thing than you, brother."},
+ {n:"The sharks",r:"Destroyers",g:"sea",d:"A mako (dentuso) and shovel-nosed sharks (galanos) that eat the marlin on the way home. Santiago respects the mako but scorns the galanos as scavengers.",q:"He is beautiful and noble and knows no fear of anything."},
+ {n:"The great DiMaggio",r:"Hero (remembered)",g:"memory",d:"Joe DiMaggio, the New York Yankees star. Santiago admires him for playing through the pain of a bone spur and because his father was a fisherman.",q:"I must have confidence and I must be worthy of the great DiMaggio who does all things perfectly even with the pain of the bone spur in his heel."},
+ {n:"Manolin's father",r:"Minor",g:"shore",d:"Orders the boy to leave Santiago's boat after forty fishless days. “He hasn't much faith.”",q:"It was papa made me leave. I am a boy and I must obey him."},
+ {n:"Martin",r:"Minor",g:"shore",d:"Owner of the Terrace, who often sends food to Santiago through Manolin.",q:"I'll give him the belly meat of a big fish."},
+ {n:"Perico",r:"Minor",g:"shore",d:"Gives Santiago newspapers at the bodega so he can follow the baseball.",q:"Perico gave it to me at the bodega."},
+ {n:"Pedrico",r:"Minor",g:"shore",d:"Looks after Santiago's skiff and gear on his return. Santiago gives him the marlin's head for fish traps.",q:"Let Pedrico chop it up to use in fish traps."},
+ {n:"The man from Cienfuegos",r:"Remembered rival",g:"memory",d:"The strongest man on the Casablanca docks. Santiago beat him at the hand game after a day and a night, earning the name El Campeon.",q:"They had gone one day and one night with their elbows on a chalk line on the table."},
+ {n:"Santiago's wife",r:"Remembered",g:"memory",d:"Dead before the story begins. Her photograph was taken down because it made him lonely; her religious pictures still hang in the shack.",q:"These were relics of his wife."},
+ {n:"The lions",r:"Dream image",g:"memory",d:"Lions Santiago saw on African beaches as a young sailor. They return in his dreams, playing “like young cats in the dusk.”",q:"He only dreamed of places now and of the lions on the beach."},
+ {n:"The warbler",r:"Animal",g:"sea",d:"A tired small bird that rests on Santiago's line far out at sea. Santiago talks to it and worries about the hawks waiting near land.",q:"Take a good rest, small bird."},
+ {n:"The tourists",r:"Minor",g:"shore",d:"Visitors at the Terrace who see the skeleton and, misunderstanding the waiter, think it belonged to a shark.",q:"I didn't know sharks had such handsome, beautifully formed tails."}
+];
+
+const SYMBOLS=[
+ {n:"The marlin",k:"Symbol",d:"The worthy opponent and Santiago's ideal: strength, dignity and endurance.",ev:"Santiago calls it “brother” and says no one is worthy of eating it “from the manner of his behaviour and his great dignity.”",read:"Often read as the great achievement or dream a person pursues. Killing it is both triumph and a kind of sin."},
+ {n:"The sharks",k:"Symbol",d:"The forces that destroy what a person has won: time, chance, critics, death.",ev:"The mako is “beautiful and noble,” but the galanos are “hateful sharks, bad smelling, scavengers.”",read:"Some critics read them as Hemingway's literary critics, who attacked his previous novel."},
+ {n:"The lions",k:"Symbol",d:"Youth, strength and peace, remembered from Santiago's days at sea.",ev:"“He only dreamed of places now and of the lions on the beach. They played like young cats in the dusk.”",read:"The novella ends with this dream, suggesting Santiago's spirit survives his defeat."},
+ {n:"The skeleton",k:"Symbol",d:"Proof of the struggle, and of what was lost.",ev:"Fishermen measure it at eighteen feet. Tourists mistake it for a shark: “Tiburon.”",read:"Victory and defeat in one object. Outsiders cannot read the story it tells."},
+ {n:"The patched sail",k:"Symbol",d:"Santiago's poverty and long run of bad luck.",ev:"“Patched with flour sacks and, furled, it looked like the flag of permanent defeat.”",read:"Set against his eyes, “cheerful and undefeated,” in the same opening passage."},
+ {n:"Santiago's hands",k:"Symbol",d:"His body as a tool, and its betrayal through age.",ev:"His left hand cramps “like the gripped claws of an eagle”; his right is cut by the line.",read:"“Hand” and “hands” together appear 133 times, more often than “sea.”"},
+ {n:"Christ imagery",k:"Symbol",d:"Santiago as a suffering, sacrificial figure.",ev:"“Ay” is compared to the noise a man makes “feeling the nail go through his hands and into the wood.” He carries the mast uphill and falls.",read:"The image is widely read as a crucifixion parallel: suffering that gives meaning."},
+ {n:"La mar (the sea)",k:"Symbol",d:"Nature as feminine, generous and cruel.",ev:"“He always thought of the sea as la mar which is what people call her in Spanish when they love her.”",read:"Santiago loves the sea, unlike younger fishermen who call it el mar, “a contestant or a place or even an enemy.”"},
+ {n:"Endurance and dignity",k:"Theme",d:"Meaning lies in how one struggles, not whether one wins.",ev:"“A man can be destroyed but not defeated.”",read:"The central idea of the novella and of the “Hemingway hero” who keeps grace under pressure."},
+ {n:"Pride",k:"Theme",d:"Pride drives Santiago's greatness and his loss.",ev:"“I went out too far.” He wonders if he killed the fish “for pride and because you are a fisherman.”",read:"His pride is not condemned; it is what makes him a fisherman, and also what sinks him."},
+ {n:"Man and nature",k:"Theme",d:"Nature is both kin and adversary.",ev:"“The fish is my friend too … But I must kill him.” He calls the stars his brothers.",read:"Santiago respects the creatures he kills: “everything kills everything else in some way.”"},
+ {n:"Solitude and companionship",k:"Theme",d:"Isolation at sea against friendship on shore.",ev:"“No one should be alone in their old age, he thought. But it is unavoidable.” He repeats, “I wish I had the boy.”",read:"Manolin's love is what waits for him on his return and gives the ending its hope."},
+ {n:"Luck and skill",k:"Theme",d:"Preparation against chance.",ev:"“It is better to be lucky. But I would rather be exact. Then when luck comes you are ready.”",read:"Santiago, called salao, refuses to give up skill and precision while waiting for luck."}
+];
+
+const QUOTES=[
+ {t:"But man is not made for defeat. A man can be destroyed but not defeated.",who:"Santiago",when:"Day 87, after the mako",tag:"Endurance"},
+ {t:"Everything about him was old except his eyes and they were the same color as the sea and were cheerful and undefeated.",who:"Narrator",when:"Opening",tag:"Endurance"},
+ {t:"The sail was patched with flour sacks and, furled, it looked like the flag of permanent defeat.",who:"Narrator",when:"Opening",tag:"Luck"},
+ {t:"Every day is a new day. It is better to be lucky. But I would rather be exact. Then when luck comes you are ready.",who:"Santiago (thought)",when:"Day 85, morning",tag:"Luck"},
+ {t:"Luck is a thing that comes in many forms and who can recognize her?",who:"Santiago (thought)",when:"Day 87, night",tag:"Luck"},
+ {t:"Fish, I love you and respect you very much. But I will kill you dead before this day ends.",who:"Santiago",when:"Day 86",tag:"Nature"},
+ {t:"I wish I could feed the fish, he thought. He is my brother. But I must kill him and keep strong to do it.",who:"Santiago (thought)",when:"Day 86",tag:"Nature"},
+ {t:"Never have I seen a greater, or more beautiful, or a calmer or more noble thing than you, brother. Come on and kill me. I do not care who kills who.",who:"Santiago (thought)",when:"Day 87, the kill",tag:"Nature"},
+ {t:"The fish is my friend too. I have never seen or heard of such a fish. But I must kill him. I am glad we do not have to try to kill the stars.",who:"Santiago",when:"Day 86, night",tag:"Nature"},
+ {t:"He always thought of the sea as la mar which is what people call her in Spanish when they love her.",who:"Narrator",when:"Day 85, dawn",tag:"Nature"},
+ {t:"I wish I had the boy. To help me and to see this.",who:"Santiago",when:"Day 85",tag:"Solitude"},
+ {t:"No one should be alone in their old age, he thought. But it is unavoidable.",who:"Santiago (thought)",when:"Day 85",tag:"Solitude"},
+ {t:"Now we are joined together and have been since noon. And no one to help either one of us.",who:"Santiago (thought)",when:"Day 85, night",tag:"Solitude"},
+ {t:"Nothing. I went out too far.",who:"Santiago",when:"Day 88, nearing harbour",tag:"Pride"},
+ {t:"Half fish. Fish that you were. I am sorry that I went too far out. I ruined us both.",who:"Santiago",when:"Day 87, night",tag:"Pride"},
+ {t:"It is silly not to hope, he thought. Besides I believe it is a sin.",who:"Santiago (thought)",when:"Day 87, sharks",tag:"Faith"},
+ {t:"I am not religious. But I will say ten Our Fathers and ten Hail Marys that I should catch this fish.",who:"Santiago",when:"Day 86",tag:"Faith"},
+ {t:"Keep your head clear and know how to suffer like a man. Or a fish, he thought.",who:"Santiago (thought)",when:"Day 87, the kill",tag:"Endurance"},
+ {t:"And pain does not matter to a man.",who:"Santiago",when:"Day 86",tag:"Endurance"},
+ {t:"Now, I am still an old man. But I am not unarmed.",who:"Santiago",when:"Day 87, knife lashed to oar",tag:"Endurance"},
+ {t:"They beat me, Manolin. They truly beat me.",who:"Santiago",when:"Day 88",tag:"Pride"},
+ {t:"He didn't beat you. Not the fish.",who:"Manolin",when:"Day 88",tag:"Solitude"},
+ {t:"It is what a man must do.",who:"Manolin",when:"Day 85, before dawn",tag:"Endurance"},
+ {t:"Have faith in the Yankees my son. Think of the great DiMaggio.",who:"Santiago",when:"Day 84",tag:"Faith"},
+ {t:"The old man was dreaming about the lions.",who:"Narrator",when:"Final line",tag:"Endurance"}
+];
+
+const WORDS={
+ "Story essentials":[["old",296],["fish",271],["line",138],["boy",98],["sea",91],["hand",89],["sun",48],["skiff",47],["hands",44],["shark",41]],
+ "Inner life":[["kill",22],["sharks",19],["tired",13],["pain",12],["luck",12],["dream",12],["god",12],["lions",9],["dimaggio",8],["brother",3]],
+ "Nature at sea":[["fish",271],["sea",91],["sun",48],["shark",41],["bird",26],["sharks",19],["stars",9],["marlin",6]]
+};
+const WINSIGHT={
+ "Story essentials":"“Old” is the most frequent content word, ahead even of “fish.” Hemingway refers to Santiago as “the old man” far more often than by name.",
+ "Inner life":"“Kill” (22) far outnumbers “brother” (3). Santiago's tenderness for the marlin is rare and intense; the need to kill it is constant.",
+ "Nature at sea":"The word “marlin” appears only 6 times. Santiago almost always calls it simply “the fish,” which keeps it mysterious and elemental."
+};
+
+const TIMELINE=[
+ ["1899","Born 21 July in Oak Park, Illinois."],
+ ["1917","Reporter for the Kansas City Star."],
+ ["1918","Wounded as a Red Cross ambulance driver in Italy."],
+ ["1926","Publishes The Sun Also Rises."],
+ ["1929","Publishes A Farewell to Arms."],
+ ["1939","Settles at Finca Vigía near Havana, Cuba."],
+ ["1940","Publishes For Whom the Bell Tolls."],
+ ["1952","The Old Man and the Sea appears in Life and as a book.",1],
+ ["1953","Wins the Pulitzer Prize for Fiction.",1],
+ ["1954","Awarded the Nobel Prize in Literature.",1],
+ ["1961","Dies 2 July in Ketchum, Idaho."]
+];
+
+const QUIZ=[
+ {q:"How many days had Santiago gone without catching a fish when the story begins?",o:["40","84","87","100"],a:1,x:"“He had gone eighty-four days now without taking a fish.” The boy left after the first forty."},
+ {q:"What does the word salao mean, as used about Santiago?",o:["Very old","The worst form of unlucky","A great fisherman","Salty, like the sea"],a:1,x:"The boy's parents said he was “definitely and finally salao, which is the worst form of unlucky.”"},
+ {q:"Which baseball player does Santiago admire most?",o:["Dick Sisler","John J. McGraw","Joe DiMaggio","Babe Ruth"],a:2,x:"“The great DiMaggio,” who plays through the pain of a bone spur and whose father was a fisherman."},
+ {q:"How long was the marlin, according to the fisherman who measured it?",o:["Twelve feet","Fifteen feet","Eighteen feet","Twenty-two feet"],a:2,x:"“He was eighteen feet from nose to tail.”"},
+ {q:"What was the first shark to attack the marlin?",o:["A mako (dentuso)","A shovel-nosed shark","A hammerhead","A tiger shark"],a:0,x:"A mako. Santiago kills it with the harpoon but loses the harpoon and rope."},
+ {q:"What does Santiago dream about at the end of the novella?",o:["The marlin","His wife","The lions on the beach","DiMaggio"],a:2,x:"“The old man was dreaming about the lions.” These are the lions from his youth on the African coast."},
+ {q:"Complete the quote: “A man can be destroyed but not …”",o:["broken","defeated","forgotten","beaten"],a:1,x:"“But man is not made for defeat. A man can be destroyed but not defeated.”"},
+ {q:"Why does Santiago say he lost the fish?",o:["“The sharks were too many.”","“I went out too far.”","“My hands failed me.”","“I had no luck.”"],a:1,x:"Asked what beat him, he says aloud: “Nothing. I went out too far.”"},
+ {q:"What do the tourists at the end think the skeleton is?",o:["A whale","A marlin","A shark","A swordfish"],a:2,x:"They misunderstand the waiter's word “Tiburon” and think it is a shark's skeleton."},
+ {q:"Which prize did the novella win in 1953?",o:["Nobel Prize","Pulitzer Prize","National Book Award","Booker Prize"],a:1,x:"The Pulitzer Prize for Fiction. The Nobel came in 1954, for Hemingway's body of work."}
+];
+
+/* ---------- ROUTER ---------- */
+const VIEWS=["record","voyage","sharks","characters","symbols","quotes","words","author","quiz"];
+function route(){
+  const h=(location.hash||"#record").slice(1);const v=VIEWS.includes(h)?h:"record";
+  VIEWS.forEach(n=>{document.getElementById("v-"+n).hidden=n!==v});
+  document.querySelectorAll("#tabs a").forEach(a=>{const on=a.getAttribute("href")==="#"+v;a.classList.toggle("on",on);if(on){a.setAttribute("aria-current","page");a.scrollIntoView({block:"nearest",inline:"nearest"})}else a.removeAttribute("aria-current")});
+}
+window.addEventListener("hashchange",()=>{route();const n=document.querySelector("nav.tabs");if(window.scrollY>n.offsetTop)window.scrollTo({top:n.offsetTop})});
+
+/* ---------- VOYAGE ---------- */
+let curDay=0;
+function renderDays(){
+  $("#daybar").innerHTML=DAYS.map((d,i)=>`<button role="tab" aria-selected="${i===curDay}" class="${i===curDay?"on":""}" data-i="${i}"><b>${d.d}</b><span>${d.s}</span></button>`).join("");
+  const d=DAYS[curDay];
+  const m=d.marlin===null?`<div class="row"><span>Marlin</span><span>not yet hooked</span></div><div class="meter acc"><i style="width:0"></i></div>`:
+    `<div class="row"><span>Marlin left</span><span>${curDay===3?"100% → 0%":d.marlin+"%"}</span></div><div class="meter acc"><i style="width:${curDay===3?0:d.marlin}%"></i></div>`;
+  $("#daypanel").innerHTML=`<div><span class="label">${d.d} · ${d.s}</span><blockquote style="margin-top:.6rem">“${esc(d.quote)}”</blockquote>
+   <div class="gauge">${m}<div class="row"><span>Santiago's strength</span><span>${d.body}%</span></div><div class="meter"><i style="width:${d.body}%"></i></div>
+   <div class="row" style="margin-top:.4rem"><span>Interpretive estimate, not from the text</span></div></div>
+   <div style="display:flex;gap:.5rem;margin-top:1.2rem"><button class="btn ghost" id="prevd" ${curDay===0?"disabled":""}>← Previous day</button><button class="btn" id="nextd" ${curDay===DAYS.length-1?"disabled":""}>Next day →</button></div></div>
+   <ul class="events">${d.ev.map(e=>`<li><span class="t">${esc(e[0])}</span><span>${esc(e[1])}</span></li>`).join("")}</ul>`;
+}
+$("#daybar").addEventListener("click",e=>{const b=e.target.closest("button");if(b){curDay=+b.dataset.i;renderDays()}});
+$("#daypanel").addEventListener("click",e=>{if(e.target.id==="prevd"&&curDay>0){curDay--;renderDays()}if(e.target.id==="nextd"&&curDay<DAYS.length-1){curDay++;renderDays()}});
+document.addEventListener("keydown",e=>{if(document.getElementById("v-voyage").hidden||/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;if(e.key==="ArrowRight"&&curDay<4){curDay++;renderDays()}if(e.key==="ArrowLeft"&&curDay>0){curDay--;renderDays()}});
+
+/* ---------- SHARKS ---------- */
+$("#sharkrows").innerHTML=SHARKS.map((s,i)=>`<tr><td class="num">${i+1}</td><td>${esc(s.w)}</td><td>${esc(s.who)}</td><td><span class="wpn ${s.lost?"lost":""}">${esc(s.wpn)}${s.lost?" · lost":""}</span></td><td>${esc(s.res)}</td><td><div class="loss"><div class="meter acc"><i style="width:${s.left}%"></i></div><span class="mono">${s.left}%</span></div></td></tr>`).join("");
+$("#sharkinsight").innerHTML="<b>Pattern:</b> Santiago's weapons get weaker with every attack: harpoon, knife, club, broken tiller. Hemingway shows the defeat through his tools running out, while Santiago himself keeps fighting.";
+
+/* ---------- CHARACTERS ---------- */
+let charGroup="all";
+const CG={all:"All",sea:"At sea",shore:"On shore",memory:"Remembered"};
+$("#charfilters").innerHTML=Object.entries(CG).map(([k,v])=>`<button class="chip ${k==="all"?"on":""}" data-g="${k}">${v}</button>`).join("");
+$("#charfilters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;charGroup=b.dataset.g;document.querySelectorAll("#charfilters .chip").forEach(c=>c.classList.toggle("on",c===b));renderChars()});
+$("#charsearch").addEventListener("input",renderChars);
+function renderChars(){
+  const s=$("#charsearch").value.trim().toLowerCase();
+  const list=CHARS.filter(c=>(charGroup==="all"||c.g===charGroup)&&(!s||(c.n+c.r+c.d+c.q).toLowerCase().includes(s)));
+  $("#charcount").textContent=`${list.length} of ${CHARS.length}`;
+  $("#chargrid").innerHTML=list.length?list.map(c=>`<article class="card"><div class="top"><h3>${esc(c.n)}</h3><span class="tag ${c.g==="memory"?"acc":""}">${CG[c.g]}</span></div><span class="label">${esc(c.r)}</span><p>${esc(c.d)}</p><q>${esc(c.q)}</q></article>`).join(""):`<div class="empty">No characters match “${esc(s)}”. Try another word or choose All.</div>`;
+}
+
+/* ---------- SYMBOLS ---------- */
+let symKind="All";
+$("#symfilters").innerHTML=["All","Symbol","Theme"].map(k=>`<button class="chip ${k==="All"?"on":""}" data-k="${k}">${k==="All"?"All":k+"s"}</button>`).join("");
+$("#symfilters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;symKind=b.dataset.k;document.querySelectorAll("#symfilters .chip").forEach(c=>c.classList.toggle("on",c===b));renderSyms()});
+function renderSyms(){
+  const list=SYMBOLS.filter(s=>symKind==="All"||s.k===symKind);
+  $("#symcount").textContent=`${list.length} entries`;
+  $("#symgrid").innerHTML=list.map(s=>`<article class="card"><div class="top"><h3>${esc(s.n)}</h3><span class="tag ${s.k==="Theme"?"acc":""}">${s.k}</span></div><p>${esc(s.d)}</p><details><summary>Evidence and reading</summary><p style="color:var(--ink)"><b>In the text:</b> ${esc(s.ev)}</p><p style="margin-top:.4rem"><b style="color:var(--ink)">Reading:</b> ${esc(s.read)}</p></details></article>`).join("");
+}
+
+/* ---------- QUOTES ---------- */
+let qTag="All";
+const TAGS=["All",...new Set(QUOTES.map(q=>q.tag))];
+$("#qfilters").innerHTML=TAGS.map(t=>`<button class="chip ${t==="All"?"on":""}" data-t="${t}">${t}${t==="All"?"":" · "+QUOTES.filter(q=>q.tag===t).length}</button>`).join("");
+$("#qfilters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;qTag=b.dataset.t;document.querySelectorAll("#qfilters .chip").forEach(c=>c.classList.toggle("on",c===b));renderQuotes()});
+$("#qsearch").addEventListener("input",renderQuotes);
+function hl(text,s){if(!s)return esc(text);const i=text.toLowerCase().indexOf(s);if(i<0)return esc(text);return esc(text.slice(0,i))+"<mark>"+esc(text.slice(i,i+s.length))+"</mark>"+esc(text.slice(i+s.length))}
+function renderQuotes(){
+  const s=$("#qsearch").value.trim().toLowerCase();
+  const list=QUOTES.filter(q=>(qTag==="All"||q.tag===qTag)&&(!s||(q.t+q.who+q.when).toLowerCase().includes(s)));
+  $("#qcount").textContent=`${list.length} of ${QUOTES.length} quotes`;
+  $("#qlist").innerHTML=list.length?list.map(q=>`<div class="quote"><blockquote>“${hl(q.t,s)}”</blockquote><div class="meta"><b>${esc(q.who)}</b> · ${esc(q.when)} <span class="tag">${esc(q.tag)}</span></div><button class="btn ghost" data-copy="${QUOTES.indexOf(q)}">Copy</button></div>`).join(""):`<div class="empty">No quotes contain “${esc(s)}”. Try “sea”, “luck” or “man”.</div>`;
+}
+function copyText(txt){
+  const done=()=>toast("Copied to clipboard");
+  try{navigator.clipboard.writeText(txt).then(done,()=>fallback(txt))}catch(e){fallback(txt)}
+  function fallback(t){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){toast("Select the text to copy it")}a.remove()}
+}
+$("#qlist").addEventListener("click",e=>{const b=e.target.closest("[data-copy]");if(!b)return;const q=QUOTES[+b.dataset.copy];copyText(`“${q.t}” (${q.who}, The Old Man and the Sea)`)});
+let lastF=0;
+function featured(){let i;do{i=Math.floor(Math.random()*QUOTES.length)}while(i===lastF&&QUOTES.length>1);lastF=i;const q=QUOTES[i];
+  $("#featured").innerHTML=`<span class="label">Random quote · ${esc(q.tag)}</span><blockquote>“${esc(q.t)}”</blockquote><span style="font-size:.88rem;opacity:.85">${esc(q.who)}, ${esc(q.when)}</span><button class="btn" id="newq">Draw another quote</button>`}
+$("#featured").addEventListener("click",e=>{if(e.target.id==="newq")featured()});
+
+/* ---------- WORDS ---------- */
+let wGroup="Story essentials";
+$("#wfilters").innerHTML=Object.keys(WORDS).map(k=>`<button class="chip ${k===wGroup?"on":""}" data-w="${k}">${k}</button>`).join("");
+$("#wfilters").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;wGroup=b.dataset.w;document.querySelectorAll("#wfilters .chip").forEach(c=>c.classList.toggle("on",c===b));renderBars()});
+function renderBars(){
+  const data=WORDS[wGroup];const max=Math.max(...data.map(d=>d[1]));
+  $("#bars").innerHTML=data.map((d,i)=>`<div class="bar ${i===0?"hi":""}" title="“${d[0]}” appears ${d[1]} times"><span>${d[0]==="dimaggio"?"DiMaggio":d[0]==="god"?"God":d[0]}</span><div class="track"><div class="fill" style="width:0"></div></div><span class="n">${d[1]}</span></div>`).join("");
+  requestAnimationFrame(()=>document.querySelectorAll("#bars .fill").forEach((f,i)=>f.style.width=(data[i][1]/max*100)+"%"));
+  $("#winsight").innerHTML="<b>What it shows:</b> "+WINSIGHT[wGroup];
+}
+
+/* ---------- TIMELINE ---------- */
+$("#timeline").innerHTML=TIMELINE.map(t=>`<div class="tl ${t[2]?"key":""}"><b>${t[0]}</b><span>${t[2]?"<strong>"+esc(t[1])+"</strong>":esc(t[1])}</span></div>`).join("");
+
+/* ---------- QUIZ ---------- */
+let qi=0,score=0,results=[];
+function renderQuiz(){
+  const box=$("#quizbox");
+  const prog=`<div class="progress">${QUIZ.map((_,i)=>`<i class="${results[i]===true?"ok":results[i]===false?"no":i===qi?"cur":""}"></i>`).join("")}</div>`;
+  if(qi>=QUIZ.length){
+    const msg=score>=9?"Santiago would call you El Campeon.":score>=6?"A steady hand on the line.":"The sharks got a few. Read the voyage and try again.";
+    box.innerHTML=`${prog}<span class="label">Result</span><div class="q">${score} / ${QUIZ.length} correct</div><p class="explain">${msg}</p><button class="btn" id="qrestart" style="justify-self:start">Try again</button>`;return}
+  const q=QUIZ[qi];
+  box.innerHTML=`${prog}<span class="label">Question ${qi+1} of ${QUIZ.length} · Score ${score}</span><div class="q">${esc(q.q)}</div><div class="opts">${q.o.map((o,i)=>`<button class="opt" data-o="${i}">${esc(o)}</button>`).join("")}</div><p class="explain" id="qx" hidden></p><button class="btn" id="qnext" hidden style="justify-self:start">${qi===QUIZ.length-1?"See result":"Next question"}</button>`;
+}
+$("#quizbox").addEventListener("click",e=>{
+  if(e.target.id==="qrestart"){qi=0;score=0;results=[];renderQuiz();return}
+  if(e.target.id==="qnext"){qi++;renderQuiz();return}
+  const b=e.target.closest(".opt");if(!b||b.disabled)return;
+  const q=QUIZ[qi],pick=+b.dataset.o,ok=pick===q.a;
+  if(ok)score++;results[qi]=ok;
+  document.querySelectorAll("#quizbox .opt").forEach((o,i)=>{o.disabled=true;if(i===q.a)o.classList.add("right");else if(i===pick)o.classList.add("wrong")});
+  const x=$("#qx");x.hidden=false;x.innerHTML=`<b>${ok?"Correct.":"Not quite."}</b> ${esc(q.x)}`;$("#qnext").hidden=false;
+  document.querySelectorAll("#quizbox .progress i")[qi].className=ok?"ok":"no";
+});
+
+/* ---------- WAVES ---------- */
+(function(){const c=$("#waves"),x=c.getContext("2d");let w,h,t=0;const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ function size(){const r=devicePixelRatio||1;w=c.clientWidth;h=c.clientHeight;c.width=w*r;c.height=h*r;x.setTransform(r,0,0,r,0,0)}
+ function draw(){x.clearRect(0,0,w,h);[["#2f7387",22,.012,0],["#3f8fa3",14,.018,1.7],["#9c86d8",8,.025,3.1]].forEach(([col,a,f,p],k)=>{x.beginPath();x.moveTo(0,h);for(let i=0;i<=w;i+=6){x.lineTo(i,h*.45+k*14+Math.sin(i*f+t+p)*a*.6+Math.sin(i*f*.37+t*.6)*a*.4)}x.lineTo(w,h);x.closePath();x.fillStyle=col;x.globalAlpha=.35;x.fill()});x.globalAlpha=1;if(!still){t+=.015;requestAnimationFrame(draw)}}
+ size();addEventListener("resize",size);draw()})();
+
+/* ---------- INIT ---------- */
+renderDays();renderChars();renderSyms();renderQuotes();featured();renderBars();renderQuiz();route();
+</script>
+
+</body>
+</html>
